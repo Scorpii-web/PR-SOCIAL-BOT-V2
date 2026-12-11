@@ -1,0 +1,43 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'PR-SOCIAL-BOT-V2-SOURCE.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract source ZIP
+        run: |
+          unzip -o PR-SOCIAL-BOT-V2-SOURCE.zip -d extracted
+          ls -la extracted
+          test -d extracted/PR-SOCIAL-BOT-V2
+
+      - name: Build debug APK
+        run: gradle -p extracted/PR-SOCIAL-BOT-V2 assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PR-SOCIAL-BOT-V2-debug
+          path: extracted/PR-SOCIAL-BOT-V2/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
